@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>PactPay — Paie si tu ne tiens pas tes engagements</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; max-width: 720px; margin: 40px auto; padding: 20px; }
+    .card { background: #1e293b; padding: 20px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 16px; }
+    input, button { padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; margin: 4px 0; }
+    button { background: #ef4444; border: none; font-weight: 700; cursor: pointer; }
+    button.ok { background: #22c55e; color: #0f172a; }
+    .item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #0f172a; border-radius: 8px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h1>💸 PactPay — Engagement sous pénalité</h1>
+  <div class="card">
+    <input id="task" placeholder="Ex: Me lever à 7h00" value="Me lever à 7h00">
+    <input id="stake" type="number" value="10" style="width:80px;"> €
+    <button onclick="add()">Créer Pacte</button>
+    <div id="list"></div>
+  </div>
+  <script>
+    const pacts = [];
+    function add() {
+      pacts.push({ task: document.getElementById('task').value, stake: +document.getElementById('stake').value, status: 'En cours' });
+      render();
+    }
+    function resolve(i, ok) {
+      pacts[i].status = ok ? '✅ Validé (0€ débité)' : `❌ Échoué (-${pacts[i].stake}€ débité)`;
+      render();
+    }
+    function render() {
+      document.getElementById('list').innerHTML = pacts.map((p, i) => `
+        <div class="item">
+          <div><b>${p.task}</b> (${p.stake}€) — ${p.status}</div>
+          <div><button class="ok" onclick="resolve(${i},true)">Validé</button> <button onclick="resolve(${i},false)">Raté</button></div>
+        </div>`).join('');
+    }
+    add();
+  </script>
+</body>
+</html>
