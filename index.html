@@ -2,42 +2,145 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3ead8">
   <title>PactPay — Paie si tu ne tiens pas tes engagements</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; max-width: 720px; margin: 40px auto; padding: 20px; }
-    .card { background: #1e293b; padding: 20px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 16px; }
-    input, button { padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; margin: 4px 0; }
-    button { background: #ef4444; border: none; font-weight: 700; cursor: pointer; }
-    button.ok { background: #22c55e; color: #0f172a; }
-    .item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #0f172a; border-radius: 8px; margin-top: 8px; }
+    :root {
+      --paper: #f3ead8; --sheet: #fbf6ea; --ink: #2b2118; --muted: #7a6a58;
+      --line: #d9ccb3; --stamp: #b3261e; --seal: #2f6b3a; --gold: #b08a3e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; background: var(--paper); color: var(--ink);
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      padding: calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 24px);
+      background-image: repeating-linear-gradient(0deg, transparent 0 31px, rgba(176,138,62,.08) 31px 32px);
+    }
+    main { max-width: 640px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 18px; }
+    header .seal {
+      width: 56px; height: 56px; margin: 0 auto 8px; border-radius: 50%;
+      border: 3px double var(--stamp); color: var(--stamp); display: grid; place-items: center;
+      font-weight: 700; font-size: 22px; transform: rotate(-8deg);
+    }
+    h1 { margin: 0; font-size: 28px; letter-spacing: .5px; }
+    header p { margin: 4px 0 0; color: var(--muted); font-style: italic; }
+    .ledger { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .ledger div { background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; padding: 10px; text-align: center; }
+    .ledger b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+    .ledger span { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+    .ledger .lost b { color: var(--stamp); } .ledger .kept b { color: var(--seal); }
+    form, .pact {
+      background: var(--sheet); border: 1px solid var(--line); border-radius: 6px;
+      box-shadow: 0 1px 0 #fff inset, 0 6px 16px -10px rgba(43,33,24,.35);
+    }
+    form { padding: 16px; display: grid; gap: 10px; margin-bottom: 20px; }
+    label { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    input {
+      font: inherit; font-size: 17px; padding: 10px 2px; border: 0; border-bottom: 1.5px dashed var(--gold);
+      background: transparent; color: var(--ink); outline: none; border-radius: 0;
+    }
+    input:focus { border-bottom-style: solid; border-color: var(--ink); }
+    button { font: inherit; cursor: pointer; border-radius: 4px; padding: 12px 14px; font-weight: 700; }
+    .sign { background: var(--ink); color: var(--sheet); border: 0; letter-spacing: 1px; text-transform: uppercase; font-size: 14px; }
+    .sign:active { transform: translateY(1px); }
+    h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+    .pact { padding: 14px 16px; margin-bottom: 10px; position: relative; overflow: hidden; }
+    .pact h3 { margin: 0 0 4px; font-size: 18px; }
+    .pact .meta { color: var(--muted); font-size: 14px; }
+    .pact .actions { display: flex; gap: 8px; margin-top: 12px; }
+    .pact .actions button { flex: 1; background: transparent; border: 1.5px solid; }
+    .ok { color: var(--seal); } .ko { color: var(--stamp); }
+    .del { flex: 0 0 auto !important; color: var(--muted); border-color: var(--line) !important; }
+    .stamp {
+      position: absolute; right: 12px; top: 12px; padding: 4px 10px; border: 3px solid; border-radius: 4px;
+      font-weight: 800; text-transform: uppercase; letter-spacing: 2px; transform: rotate(-12deg); opacity: .85; font-size: 13px;
+    }
+    .stamp.kept { color: var(--seal); } .stamp.lost { color: var(--stamp); }
+    .overdue { color: var(--stamp); font-weight: 700; }
+    .empty { text-align: center; color: var(--muted); font-style: italic; padding: 20px; }
   </style>
 </head>
 <body>
-  <h1>💸 PactPay — Engagement sous pénalité</h1>
-  <div class="card">
-    <input id="task" placeholder="Ex: Me lever à 7h00" value="Me lever à 7h00">
-    <input id="stake" type="number" value="10" style="width:80px;"> €
-    <button onclick="add()">Créer Pacte</button>
-    <div id="list"></div>
-  </div>
-  <script>
-    const pacts = [];
-    function add() {
-      pacts.push({ task: document.getElementById('task').value, stake: +document.getElementById('stake').value, status: 'En cours' });
-      render();
-    }
-    function resolve(i, ok) {
-      pacts[i].status = ok ? '✅ Validé (0€ débité)' : `❌ Échoué (-${pacts[i].stake}€ débité)`;
-      render();
-    }
-    function render() {
-      document.getElementById('list').innerHTML = pacts.map((p, i) => `
-        <div class="item">
-          <div><b>${p.task}</b> (${p.stake}€) — ${p.status}</div>
-          <div><button class="ok" onclick="resolve(${i},true)">Validé</button> <button onclick="resolve(${i},false)">Raté</button></div>
-        </div>`).join('');
-    }
-    add();
-  </script>
+<main>
+  <header>
+    <div class="seal">€</div>
+    <h1>PactPay</h1>
+    <p>Signe ton engagement. Tiens-le, ou paie.</p>
+  </header>
+
+  <section class="ledger" aria-label="Bilan">
+    <div><b id="s-active">0</b><span>En cours</span></div>
+    <div class="kept"><b id="s-kept">0</b><span>Tenus</span></div>
+    <div class="lost"><b id="s-lost">0 €</b><span>Pénalités</span></div>
+  </section>
+
+  <form id="form">
+    <label>Je m'engage à…
+      <input id="task" required maxlength="80" placeholder="Me lever à 7h00 toute la semaine">
+    </label>
+    <div class="row">
+      <label>Mise (€)
+        <input id="stake" type="number" min="1" max="1000" value="10" required inputmode="numeric">
+      </label>
+      <label>Échéance
+        <input id="due" type="date" required>
+      </label>
+    </div>
+    <button class="sign" type="submit">✍︎ Signer le pacte</button>
+  </form>
+
+  <h2>Mes pactes</h2>
+  <div id="list"></div>
+</main>
+
+<script>
+  const KEY = 'pactpay.v1';
+  let pacts = JSON.parse(localStorage.getItem(KEY) || '[]');
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const today = () => new Date().toISOString().slice(0, 10);
+  $('due').value = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+  $('due').min = today();
+
+  function save() { localStorage.setItem(KEY, JSON.stringify(pacts)); render(); }
+
+  $('form').addEventListener('submit', e => {
+    e.preventDefault();
+    pacts.unshift({ id: Date.now(), task: $('task').value.trim(), stake: Math.max(1, +$('stake').value), due: $('due').value, status: 'active' });
+    $('task').value = '';
+    save();
+  });
+
+  function act(id, what) {
+    const p = pacts.find(x => x.id === id);
+    if (!p) return;
+    if (what === 'delete') { if (confirm('Déchirer ce pacte ?')) pacts = pacts.filter(x => x.id !== id); }
+    else p.status = what;
+    save();
+  }
+
+  function render() {
+    const fmtDate = d => new Date(d + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+    $('s-active').textContent = pacts.filter(p => p.status === 'active').length;
+    $('s-kept').textContent = pacts.filter(p => p.status === 'kept').length;
+    $('s-lost').textContent = pacts.filter(p => p.status === 'lost').reduce((s, p) => s + p.stake, 0) + ' €';
+    $('list').innerHTML = pacts.length ? pacts.map(p => {
+      const overdue = p.status === 'active' && p.due < today();
+      return `<article class="pact">
+        ${p.status !== 'active' ? `<span class="stamp ${p.status}">${p.status === 'kept' ? 'Tenu' : 'Payé ' + p.stake + ' €'}</span>` : ''}
+        <h3>${esc(p.task)}</h3>
+        <div class="meta">Mise : <b>${p.stake} €</b> · Échéance : <span class="${overdue ? 'overdue' : ''}">${fmtDate(p.due)}${overdue ? ' (dépassée)' : ''}</span></div>
+        <div class="actions">
+          ${p.status === 'active' ? `<button class="ok" onclick="act(${p.id},'kept')">✓ Tenu</button><button class="ko" onclick="act(${p.id},'lost')">✗ Raté</button>` : ''}
+          <button class="del" aria-label="Supprimer" onclick="act(${p.id},'delete')">🗑</button>
+        </div>
+      </article>`;
+    }).join('') : '<p class="empty">Aucun pacte signé. Engage-toi ci-dessus.</p>';
+  }
+  render();
+</script>
 </body>
 </html>
