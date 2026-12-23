@@ -18,7 +18,7 @@ jobs:
           node-version: '22'
       - name: Prepare web bundle (www)
         run: |
-          mkdir www && cp index.html www/
+          mkdir www && node --test tests/*.test.js && cp index.html core.js pay.js app.js style.css www/
       - uses: actions/upload-artifact@v4
         with:
           name: www
@@ -38,9 +38,10 @@ jobs:
       - name: Capacitor Android
         run: |
           mkdir -p /tmp/cap && cd /tmp/cap && npm init -y >/dev/null
-          npm i @capacitor/cli@7 @capacitor/core@7 @capacitor/android@7
+          npm i @capacitor/cli@7 @capacitor/core@7 @capacitor/android@7 @capacitor/camera@7 @capacitor/geolocation@7 @capacitor/local-notifications@7 @capacitor/filesystem@7 @capacitor/share@7
           cp -r $GITHUB_WORKSPACE/www $GITHUB_WORKSPACE/capacitor.config.json .
           npx cap add android
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
           [ -f $GITHUB_WORKSPACE/app-icon.png ] && for d in android/app/src/main/res/mipmap-*; do cp $GITHUB_WORKSPACE/app-icon.png $d/ic_launcher.png; cp $GITHUB_WORKSPACE/app-icon.png $d/ic_launcher_round.png; rm -f $d/ic_launcher_foreground.png; done; rm -rf android/app/src/main/res/mipmap-anydpi-v26 || true
           cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk $GITHUB_WORKSPACE/Commitment_Penalty_Demo.apk
@@ -59,9 +60,15 @@ jobs:
       - name: Capacitor iOS (unsigned IPA)
         run: |
           mkdir -p /tmp/cap && cd /tmp/cap && npm init -y >/dev/null
-          npm i @capacitor/cli@7 @capacitor/core@7 @capacitor/ios@7
+          npm i @capacitor/cli@7 @capacitor/core@7 @capacitor/ios@7 @capacitor/camera@7 @capacitor/geolocation@7 @capacitor/local-notifications@7 @capacitor/filesystem@7 @capacitor/share@7
           cp -r $GITHUB_WORKSPACE/www $GITHUB_WORKSPACE/capacitor.config.json .
           npx cap add ios
+          P=ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string La photo prouve que ton engagement est tenu." $P
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string PactPay ne lit pas ta galerie." $P
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryAddUsageDescription string PactPay n'ajoute rien à ta galerie." $P
+          /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string La position prouve que tu es au lieu prévu." $P
+          /usr/libexec/PlistBuddy -c "Add :NSLocationAlwaysAndWhenInUseUsageDescription string La position prouve que tu es au lieu prévu." $P
           npx cap sync ios
           cd ios/App
           xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
