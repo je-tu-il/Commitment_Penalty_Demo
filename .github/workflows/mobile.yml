@@ -67,7 +67,7 @@ jobs:
           P=ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string La photo prouve que ton engagement est tenu." $P
           /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string PactPay ne lit pas ta galerie." $P
-          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryAddUsageDescription string PactPay n'ajoute rien à ta galerie." $P
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryAddUsageDescription string PactPay n’ajoute rien à ta galerie." $P
           /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string La position prouve que tu es au lieu prévu." $P
           /usr/libexec/PlistBuddy -c "Add :NSLocationAlwaysAndWhenInUseUsageDescription string La position prouve que tu es au lieu prévu." $P
           npx cap sync ios
