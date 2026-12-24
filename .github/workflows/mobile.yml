@@ -18,7 +18,7 @@ jobs:
           node-version: '22'
       - name: Prepare web bundle (www)
         run: |
-          mkdir www && node --test tests/*.test.js && cp index.html core.js pay.js app.js style.css www/
+          mkdir www && node --test tests/*.test.js && cp index.html core.js pay.js app.js style.css app-icon.png www/
       - uses: actions/upload-artifact@v4
         with:
           name: www
@@ -63,6 +63,7 @@ jobs:
           npm i @capacitor/cli@7 @capacitor/core@7 @capacitor/ios@7 @capacitor/camera@7 @capacitor/geolocation@7 @capacitor/local-notifications@7 @capacitor/filesystem@7 @capacitor/share@7
           cp -r $GITHUB_WORKSPACE/www $GITHUB_WORKSPACE/capacitor.config.json .
           npx cap add ios
+          cp $GITHUB_WORKSPACE/app-icon.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
           P=ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string La photo prouve que ton engagement est tenu." $P
           /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string PactPay ne lit pas ta galerie." $P
@@ -71,7 +72,7 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :NSLocationAlwaysAndWhenInUseUsageDescription string La position prouve que tu es au lieu prévu." $P
           npx cap sync ios
           cd ios/App
-          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -derivedDataPath build MARKETING_VERSION=1.1.0 CURRENT_PROJECT_VERSION=2 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
           mkdir -p Payload && cp -r build/Build/Products/Release-iphoneos/App.app Payload/
           zip -qr $GITHUB_WORKSPACE/Commitment_Penalty_Demo.ipa Payload
       - uses: actions/upload-artifact@v4
