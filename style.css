@@ -14,12 +14,19 @@ main > .main, main > .note { margin-inline: 20px; width: auto; }
 .note { text-align: center; color: var(--soft); font-size: 14px; margin-top: 12px; }
 h2 { font-size: 20px; letter-spacing: -.01em; }
 
-#hero { background: var(--blue); color: #fff; padding: calc(env(safe-area-inset-top) + 26px) 20px 26px; display: grid; gap: 4px; }
-#hero .sum { font-size: clamp(76px, 25vw, 116px); font-weight: 800; letter-spacing: -.06em; line-height: .95; font-variant-numeric: tabular-nums; }
-#hero p { font-size: 18px; }
-#hero button { margin-top: 18px; background: #fff; color: var(--blue); }
-#hero .main[disabled] { background: rgb(255 255 255 / .16); color: #fff; }
-#pacts { flex: 1; padding: 6px 20px 20px; }
+#hero { background: var(--blue); color: #fff; padding: calc(env(safe-area-inset-top) + 14px) 20px 24px; text-align: center; border-radius: 0 0 28px 28px; }
+.pig { width: min(100%, 300px); display: block; margin: 0 auto; }
+.coin ellipse { fill: #d99a00; } .coin .top { fill: #ffd02e; stroke: #d99a00; stroke-width: 1.5; } .coin.gone ellipse { fill: #8e0f08; } .coin.gone .top { fill: #ff6a5c; stroke: #8e0f08; }
+.coin { animation: drop .5s calc(var(--i) * 45ms) both cubic-bezier(.3, 0, .6, 1.3); } @keyframes drop { from { transform: translateY(-150px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .coin { animation: none; } }
+#hero .sum { font-size: clamp(64px, 21vw, 92px); font-weight: 800; letter-spacing: -.06em; line-height: 1; font-variant-numeric: tabular-nums; }
+#hero .small { font-size: 34px; letter-spacing: -.03em; margin: 8px 0; } #hero p { font-size: 18px; }
+.score { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 18px; font-size: 15px; } .score b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+#due, #pacts { padding: 22px 20px 0; } #pacts { flex: 1; padding-bottom: 20px; }
+.task { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; margin-top: 10px; border-radius: 16px; background: #eef1ff; } .task strong, .task span { display: block; } .task strong { line-height: 1.2; } .task span { font-size: 15px; color: var(--soft); }
+.task button { min-height: 46px; min-width: 88px; padding: 0 14px; border-radius: 12px; background: var(--blue); color: #fff; font-weight: 700; } .task button[disabled] { background: none; color: var(--soft); font-weight: 500; }
+.task.hot { background: #ffe9e6; } .task.hot span { color: var(--lost); font-weight: 700; } .task.hot button { background: var(--lost); }
+#models { display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px; padding: 0 20px; scrollbar-width: none; } #models button { flex: none; min-height: 44px; padding: 0 16px; border-radius: 22px; background: #eef1ff; color: var(--blue); font-weight: 700; }
 .pact { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; width: 100%; text-align: left; padding: 16px 0; border-bottom: 1px solid var(--line); }
 .pact strong { font-size: 18px; } .pact b { font-variant-numeric: tabular-nums; }
 .pact span { color: var(--soft); font-size: 15px; }

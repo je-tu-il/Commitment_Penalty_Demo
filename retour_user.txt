@@ -4,3 +4,5 @@
 
 
 [FAIT 2026-12-23] Preuves réelles (photo avec consigne surprise, lieu, lever), oublis calculés automatiquement, joker, témoin, rappels. Paiement simulé, plan dans docs/PAIEMENT.md.
+
+[FAIT 2026-12-24] Tirelire animée, plusieurs engagements en même temps, modèles prêts à signer, rappels adaptés (veille, 2 h, 30 min, raté) qui ouvrent la preuve.

@@ -10,6 +10,14 @@
 
 Pourquoi pas un dépôt rendu en cas de réussite : garder puis rendre l'argent de clients peut relever des services de paiement réglementés. Pourquoi pas une cagnotte partagée entre gagnants : cela se rapproche d'un pari.
 
+## Faire payer pour de vrai, par étapes
+
+1. **Mode test Stripe** : le vrai écran de carte, avec des cartes fictives. On vérifie tout le parcours sans argent.
+2. **Cercle privé** : 10 à 20 proches, mises de 5 €, plafond de 50 € par mois et par personne, remboursement à la main en cas de litige.
+3. **Ouverture** : après l'avis du juriste et l'accord d'Apple et de Google.
+
+Ce qui rend le paiement acceptable pour l'utilisateur : la somme maximale affichée avant de signer (déjà fait), un joker (déjà fait), 24 h pour contester (déjà fait), des rappels avant l'heure (déjà fait), et un reçu à chaque débit.
+
 ## Il faut un serveur
 
 Le téléphone ne doit jamais décider d'un débit : il peut être éteint, désinstallé ou modifié.

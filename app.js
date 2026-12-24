@@ -18,20 +18,52 @@ const dayName = (d, now = Date.now()) => d === Pact.iso(new Date(now)) ? 'aujour
   : new Date(d + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 const left = ms => { const m = Math.max(1, Math.floor(ms / 6e4)); return m < 60 ? `${m} min` : m < 1440 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${Math.floor(m / 1440)} j`; };
 
+/* La tirelire : les pièces dedans sont en jeu, celles par terre sont perdues */
+const PIG = 'M58 112c0-34 34-58 78-58 14 0 27 2 38 7 8-8 19-12 31-11-3 8-4 15-2 22 12 9 20 20 23 33h12c5 0 8 3 8 8v24c0 5-3 8-8 8h-15c-6 10-14 18-24 24l-3 22c-1 4-4 7-8 7h-18c-4 0-7-3-8-7l-1-10c-8 1-18 1-26 0l-1 10c-1 4-4 7-8 7h-18c-4 0-7-3-8-7l-4-24C73 160 58 139 58 112Z';
+function piggy(s) {
+  const unit = s.risk + s.owed + s.pending > 150 ? 10 : 5, inside = Math.min(24, Math.ceil(s.risk / unit)), out = Math.min(7, Math.ceil((s.owed + s.pending) / unit));
+  const coin = (x, y, i, c = '') => `<g class="coin ${c}" style="--i:${i}"><ellipse cx="${x}" cy="${y + 3}" rx="15" ry="7"/><ellipse class="top" cx="${x}" cy="${y}" rx="15" ry="7"/></g>`;
+  const pile = Array.from({ length: inside }, (_, i) => { const col = i % 5, row = Math.floor(i / 5); return coin(94 + col * 25 + (row % 2) * 8, 160 - row * 15, i); }).join('');
+  return `<svg class="pig" viewBox="0 0 280 212" role="img" aria-label="Tirelire : ${eur(s.risk)} en jeu, ${eur(s.owed + s.pending)} perdus">
+    <defs><clipPath id="belly"><path d="${PIG}"/></clipPath></defs>
+    <path d="M60 104c-18 2-26-10-20-20 5-8 17-5 15 4" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+    <path d="${PIG}" fill="#fff" fill-opacity=".16"/><g clip-path="url(#belly)">${pile}</g>
+    <path d="${PIG}" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M118 66c10-3 24-3 34 0" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="206" cy="98" r="5" fill="#fff"/>
+    ${out ? '<path d="m84 84 14 12-6 12 15 9" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>' : ''}
+    ${Array.from({ length: out }, (_, i) => coin(20 + (i % 4) * 22 + (i > 3 ? 8 : 0), 204 - (i > 3 ? 12 : 0), i, 'gone')).join('')}</svg>`;
+}
+
+let lastPig = '';
 function render() {
-  const now = Date.now(), s = Pact.sums(pacts, now), live = pacts.filter(p => Pact.next(p, now) || Pact.dates(p).some(d => Pact.status(p, d, now) === 'missed'));
-  const up = pacts.map(p => ({ p, d: Pact.next(p, now) })).filter(x => x.d).sort((a, b) => Pact.at(a.d, a.p.time) - Pact.at(b.d, b.p.time))[0];
-  if (up) {
-    const open = Pact.status(up.p, up.d, now) === 'open', end = Pact.at(up.d, up.p.time);
-    $('hero').innerHTML = `<p>${esc(up.p.title)}</p><div class="sum">${eur(up.p.stake)}</div><p>en jeu, ${dayName(up.d)} avant ${up.p.time}</p>
-      <button class="main" data-prove="${up.p.id}" data-date="${up.d}"${open ? '' : ' disabled'}>${open ? `Prouver, reste ${left(end - now)}` : up.p.proof === 'time' ? 'Ouvre 1 h avant' : 'Ouvre ce jour-là'}</button>`;
-  } else $('hero').innerHTML = `<div class="sum">${eur(s.owed + s.pending)}</div><p>${s.done + s.missed ? `perdus. ${s.done} promesse${s.done > 1 ? 's' : ''} tenue${s.done > 1 ? 's' : ''}.` : 'Engage-toi. Si tu lâches, tu paies.'}</p>`;
-  $('pacts').innerHTML = [...live, ...pacts.filter(p => !live.includes(p))].map(p => {
-    const ds = Pact.dates(p), st = ds.map(d => Pact.status(p, d, now)), lost = st.filter(x => x === 'owed' || x === 'missed').length * p.stake;
+  const now = Date.now(), s = Pact.sums(pacts, now), lost = s.owed + s.pending, run = Pact.streak(pacts, now);
+  const live = pacts.filter(p => Pact.next(p, now) || Pact.dates(p).some(d => Pact.status(p, d, now) === 'missed'));
+  const key = [s.risk, lost].join();
+  if (key !== lastPig) { $('pig').innerHTML = piggy(s); lastPig = key; }   // les pièces ne retombent que si la somme change
+  $('sums').innerHTML = pacts.length ? `<div class="sum">${eur(s.risk)}</div><p>en jeu</p><div class="score"><span><b>${eur(s.saved)}</b> sauvés</span><span><b>${eur(lost)}</b> perdus</span><span><b>${run}</b> d'affilée</span></div>`
+    : `<div class="sum small">Mets de l'argent en jeu</div><p>Tu tiens parole, tu gardes tout. Tu lâches, tu paies.</p>`;
+  const due = Pact.due(pacts, now);
+  $('due').innerHTML = due.length ? `<h2>À prouver</h2>${due.map(({ p, d, st, end }) => {
+    const open = st === 'open', hot = open && end - now < 72e5;
+    return `<div class="task${hot ? ' hot' : ''}"><div><strong>${esc(p.title)}</strong><span>${open ? `reste ${left(end - now)}` : `${dayName(d)}, avant ${p.time}`}</span></div><b>${eur(p.stake)}</b>
+      <button data-prove="${p.id}" data-date="${d}"${open ? '' : ' disabled'}>${open ? { photo: 'Photo', place: 'J\'y suis', time: 'Debout' }[p.proof] : p.proof === 'time' ? '1 h avant' : 'Demain'}</button></div>`;
+  }).join('')}` : '';
+  $('pacts').innerHTML = (pacts.length ? '<h2>Mes engagements</h2>' : '') + [...live, ...pacts.filter(p => !live.includes(p))].map(p => {
+    const ds = Pact.dates(p), st = ds.map(d => Pact.status(p, d, now)), gone = st.filter(x => x === 'owed' || x === 'missed').length * p.stake;
     const shown = ds.length > 14 ? Math.max(0, Math.min(ds.length - 14, st.findIndex(x => x === 'open' || x === 'later') - 7)) : 0;
-    return `<button class="pact" data-open="${p.id}"><strong>${esc(p.title)}</strong><b class="${lost ? 'lost' : ''}">${lost ? '−' + eur(lost) : eur(p.stake)}</b>
+    return `<button class="pact" data-open="${p.id}"><strong>${esc(p.title)}</strong><b class="${gone ? 'lost' : ''}">${gone ? '−' + eur(gone) : eur(p.stake)}</b>
       <span>${st.filter(x => x === 'done').length} sur ${ds.length}</span><span class="dots">${st.slice(shown, shown + 14).map(x => `<i class="${x}"></i>`).join('')}</span></button>`;
   }).join('');
+}
+
+/* Modèles : un toucher remplit tout le formulaire */
+const MODELS = [['Me lever', 'me lever', 'time', '07:00', [1, 2, 3, 4, 5]], ['Salle de sport', 'aller à la salle', 'photo', '20:00', [1, 3, 5]], ['Réviser', 'réviser une heure', 'photo', '21:00', [1, 2, 3, 4, 0]], ['Lire', 'lire dix pages', 'photo', '22:30', [0, 1, 2, 3, 4, 5, 6]], ['Aller en cours', 'être en cours', 'place', '08:15', [1, 2, 3, 4, 5]], ['Marcher', 'sortir marcher', 'photo', '19:00', [0, 1, 2, 3, 4, 5, 6]]];
+$('models').innerHTML = MODELS.map(([l], i) => `<button type="button" data-model="${i}">${l}</button>`).join('');
+function useModel([, title, proof, time, days]) {
+  $('title').value = title; $('time').value = time;
+  document.querySelector(`[name=proof][value=${proof}]`).checked = true;
+  $('days').querySelectorAll('input').forEach(x => x.checked = days.includes(+x.value));
+  preview();
 }
 
 /* Création */
@@ -45,7 +77,7 @@ function draft() {
 function preview() {
   $('proof-help').textContent = HELP[val('proof')];
   const p = draft(), n = p.end && p.time ? Pact.dates(p).length : 0;
-  $('total').textContent = n ? `${n} fois, jusqu'à ${eur(n * p.stake)} en jeu. Un joker inclus.` : '';
+  $('total').textContent = n ? `${n} fois, jusqu'à ${eur(n * p.stake)} en jeu. Un joker inclus, et des rappels avant l'heure.` : '';
 }
 $('new').onclick = () => { $('form').reset(); $('form-error').textContent = ''; const e = new Date(Date.now() + 7 * 864e5); $('end').value = Pact.iso(e); $('end').min = Pact.iso(new Date()); $('end').max = Pact.iso(new Date(Date.now() + 90 * 864e5)); preview(); $('create').showModal(); };
 $('form').oninput = e => { if (e.target.name === 'proof') $('time').value = e.target.value === 'time' ? '07:00' : '20:00'; preview(); };
@@ -127,7 +159,8 @@ async function witness(p) {
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const g = k => pacts.find(p => p.id === +b.dataset[k]);
-  if ('close' in b.dataset) b.closest('dialog').close();
+  if (b.dataset.model) useModel(MODELS[b.dataset.model]);
+  else if ('close' in b.dataset) b.closest('dialog').close();
   else if (b.dataset.prove) prove(g('prove'), b.dataset.date);
   else if (b.dataset.open) detail(g('open'));
   else if (b.dataset.joker) { const p = g('joker'); p.joker = b.dataset.date; save(); detail(p); }
@@ -135,13 +168,18 @@ document.addEventListener('click', e => {
   else if (b.dataset.delete && confirm('Effacer cet engagement et ses preuves ?')) { pacts = pacts.filter(p => p.id !== +b.dataset.delete); $('detail').close(); save(); }
 });
 
-/* Rappel une heure avant chaque échéance (30 min pour un lever) */
+/* Rappels du téléphone. Toucher un rappel ouvre directement la preuve. */
 async function remind() {
   const N = native?.LocalNotifications; if (!N) return;
   const { display } = await N.requestPermissions(); if (display !== 'granted') return;
-  const old = await N.getPending(); if (old.notifications.length) await N.cancel(old);
-  const now = Date.now(), all = pacts.flatMap(p => Pact.dates(p).filter(d => !p.checks[d]).map(d => ({ p, at: Pact.at(d, p.time) - (p.proof === 'time' ? 30 : 60) * 6e4 }))).filter(x => x.at > now).sort((a, b) => a.at - b.at).slice(0, 50);
-  if (all.length) await N.schedule({ notifications: all.map((x, i) => ({ id: i + 1, title: x.p.title, body: `${eur(x.p.stake)} en jeu. Envoie ta preuve.`, schedule: { at: new Date(x.at) } })) });
+  const old = await N.getPending(); if (old.notifications.length) await N.cancel({ notifications: old.notifications.map(({ id }) => ({ id })) });
+  const all = Pact.reminders(pacts, Date.now());
+  if (all.length) await N.schedule({ notifications: all.map((x, i) => ({ id: i + 1, title: x.title, body: x.body, schedule: { at: new Date(x.at), allowWhileIdle: true }, extra: { pact: x.pact, date: x.date } })) });
 }
+native?.LocalNotifications?.addListener('localNotificationActionPerformed', ({ notification: { extra } }) => {
+  const p = pacts.find(x => x.id === extra?.pact); if (!p) return;
+  if (Pact.status(p, extra.date, Date.now()) === 'open') prove(p, extra.date); else detail(p);
+});
+if (pacts.length) remind();   // seules les 60 prochaines alertes tiennent : on recharge à chaque ouverture
 render(); setInterval(render, 30000);
 document.addEventListener('visibilitychange', () => document.hidden || render());
