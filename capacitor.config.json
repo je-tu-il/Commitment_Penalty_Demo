@@ -1,5 +1,9 @@
 {
-  "appId": "com.jetuil.commitmentpenalty",
+  "appId": "com.jetuil.pactpay",
   "appName": "PactPay",
-  "webDir": "www"
+  "webDir": "www",
+  "backgroundColor": "#0b3bff",
+  "server": {
+    "androidScheme": "https"
+  }
 }

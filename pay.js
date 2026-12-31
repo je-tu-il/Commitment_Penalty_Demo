@@ -1,6 +1,9 @@
-/* Paiement. Aujourd'hui : simulation, aucun argent ne bouge. Voir docs/PAIEMENT.md pour le branchement Stripe.
-   Le vrai module aura la même forme : saveCard() ouvre Stripe, et c'est le serveur, jamais le téléphone, qui débite. */
+/* PactPay — Virtual stakes pot & friend-witness pledge helper.
+   No bank card or real-money debit is performed by PactPay; in-app purchases
+   for PactPay Pro are handled exclusively via monetization.js (StoreKit / Play Billing). */
 const Pay = {
-  live: false,
-  async saveCard() { return { ok: true, label: 'Simulation' }; }
+  virtualPotOnly: true,
+  async confirmPledge() {
+    return { ok: true, mode: 'virtual_stakes_pot' };
+  }
 };

@@ -10,32 +10,71 @@
 </head>
 <body>
   <main id="home">
-    <section id="hero"><div id="pig"></div><div id="sums"></div></section>
+    <section id="hero">
+      <nav class="topbar" aria-label="Options">
+        <div class="brand-group">
+          <span class="brand-name">PactPay</span>
+          <button type="button" id="pro-pill" class="pill pill-pro">✨ Pro</button>
+        </div>
+        <div class="tool-group">
+          <button type="button" id="btn-analytics" class="pill" aria-label="Statistiques">📊</button>
+          <button type="button" id="btn-lang" class="pill" aria-label="Changer de langue">🇫🇷</button>
+          <button type="button" id="btn-legal" class="pill" aria-label="Confidentialité et conditions">ⓘ</button>
+        </div>
+      </nav>
+      <div id="pig"></div>
+      <div id="sums"></div>
+    </section>
+
     <div id="due"></div>
     <div id="pacts"></div>
-    <button id="new" class="main">Nouvel engagement</button>
-    <p class="note">Version d'essai : aucun argent n'est débité.</p>
+
+    <div class="cta-wrap">
+      <button id="new" class="main">Nouvel engagement</button>
+      <p id="pot-note" class="note"></p>
+    </div>
+
+    <div id="ad-banner" class="ad-banner" hidden>
+      <span id="ad-banner-text"></span>
+      <button type="button" id="ad-remove-btn"></button>
+    </div>
+
+    <footer class="app-footer">
+      <button type="button" id="footer-legal"></button>
+      <span aria-hidden="true">·</span>
+      <button type="button" id="footer-pro"></button>
+      <span aria-hidden="true">·</span>
+      <button type="button" id="footer-restore"></button>
+    </footer>
   </main>
 
   <dialog id="create" aria-labelledby="create-title">
     <form id="form">
-      <header><h2 id="create-title">Je m'engage à</h2><button type="button" class="x" data-close aria-label="Fermer">✕</button></header>
+      <header>
+        <h2 id="create-title">Je m'engage à</h2>
+        <button type="button" class="x" data-close aria-label="Fermer">✕</button>
+      </header>
       <div id="models" aria-label="Idées"></div>
       <input id="title" class="big" required maxlength="60" placeholder="aller à la salle" aria-label="Engagement" autocomplete="off">
-      <fieldset><legend>Preuve</legend>
+      <fieldset>
+        <legend id="lbl-proof">Preuve</legend>
         <div class="pick three">
-          <label><input type="radio" name="proof" value="photo" checked><span>Photo</span></label>
-          <label><input type="radio" name="proof" value="place"><span>Lieu</span></label>
-          <label><input type="radio" name="proof" value="time"><span>Lever</span></label>
+          <label><input type="radio" name="proof" value="photo" checked><span id="opt-photo">Photo</span></label>
+          <label><input type="radio" name="proof" value="place"><span id="opt-place">Lieu</span></label>
+          <label><input type="radio" name="proof" value="time"><span id="opt-time">Lever</span></label>
         </div>
         <p id="proof-help"></p>
       </fieldset>
-      <fieldset><legend>Jours</legend><div class="pick seven" id="days"></div></fieldset>
+      <fieldset>
+        <legend id="lbl-days">Jours</legend>
+        <div class="pick seven" id="days"></div>
+      </fieldset>
       <div class="two">
-        <label>Avant <input id="time" type="time" value="20:00" required></label>
-        <label>Jusqu'au <input id="end" type="date" required></label>
+        <label><span id="lbl-before">Avant</span><input id="time" type="time" value="20:00" required></label>
+        <label><span id="lbl-until">Jusqu'au</span><input id="end" type="date" required></label>
       </div>
-      <fieldset><legend>Je perds, à chaque oubli</legend>
+      <fieldset>
+        <legend id="lbl-stake">Cagnotte virtuelle par oubli</legend>
         <div class="pick four">
           <label><input type="radio" name="stake" value="5" checked><span>5 €</span></label>
           <label><input type="radio" name="stake" value="10"><span>10 €</span></label>
@@ -43,15 +82,26 @@
           <label><input type="radio" name="stake" value="50"><span>50 €</span></label>
         </div>
       </fieldset>
+      <label class="field-line">
+        <span id="lbl-witness">Témoin (facultatif)</span>
+        <input id="witness-name" type="text" maxlength="40" placeholder="Ex : Alex (ami, coach…)" autocomplete="off">
+      </label>
       <p id="total"></p>
       <p id="form-error" role="alert"></p>
-      <button class="main">Signer</button>
+      <button id="btn-sign" class="main">Signer mon pacte</button>
     </form>
   </dialog>
 
   <dialog id="detail" aria-label="Détail de l'engagement"><div id="detail-body"></div></dialog>
   <dialog id="proof" aria-label="Envoyer la preuve"><div id="proof-body"></div></dialog>
+  <dialog id="analytics" aria-label="Statistiques"><div id="analytics-body"></div></dialog>
+  <dialog id="pro" aria-label="PactPay Pro"><div id="pro-body"></div></dialog>
+  <dialog id="legal" aria-label="Confidentialité et conditions"><div id="legal-body"></div></dialog>
+
   <input id="camera" type="file" accept="image/*" capture="environment" hidden>
-  <script src="core.js"></script><script src="pay.js"></script><script src="app.js"></script>
+  <script src="core.js"></script>
+  <script src="monetization.js"></script>
+  <script src="pay.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>

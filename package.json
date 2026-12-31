@@ -1,0 +1,20 @@
+{
+  "name": "pactpay",
+  "version": "1.2.0",
+  "private": true,
+  "description": "PactPay — Accountability & Habit Stakes app with live photo dares, GPS check-ins, virtual stakes pot, and friend-witness proof cards.",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "prepare:www": "node -e \"const fs=require('fs');fs.mkdirSync('www',{recursive:true});for(const f of ['index.html','core.js','monetization.js','pay.js','app.js','style.css','app-icon.png'])fs.copyFileSync(f,'www/'+f);\""
+  },
+  "keywords": [
+    "habits",
+    "accountability",
+    "streak",
+    "capacitor",
+    "ios",
+    "android"
+  ],
+  "author": "je-tu-il",
+  "license": "UNLICENSED"
+}

@@ -16,9 +16,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Prepare web bundle (www)
+      - name: Run tests & prepare web bundle (www)
         run: |
-          mkdir www && node --test tests/*.test.js && cp index.html core.js pay.js app.js style.css app-icon.png www/
+          node --test tests/*.test.js
+          mkdir -p www
+          cp index.html core.js monetization.js pay.js app.js style.css app-icon.png www/
       - uses: actions/upload-artifact@v4
         with:
           name: www
@@ -44,9 +46,9 @@ jobs:
           sed -i 's#</manifest>#    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
           [ -f $GITHUB_WORKSPACE/app-icon.png ] && for d in android/app/src/main/res/mipmap-*; do cp $GITHUB_WORKSPACE/app-icon.png $d/ic_launcher.png; cp $GITHUB_WORKSPACE/app-icon.png $d/ic_launcher_round.png; rm -f $d/ic_launcher_foreground.png; done; rm -rf android/app/src/main/res/mipmap-anydpi-v26 || true
           cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk $GITHUB_WORKSPACE/Commitment_Penalty_Demo.apk
+          cp app/build/outputs/apk/debug/app-debug.apk $GITHUB_WORKSPACE/PactPay.apk
       - uses: actions/upload-artifact@v4
-        with: { name: android-apk, path: Commitment_Penalty_Demo.apk }
+        with: { name: android-apk, path: PactPay.apk }
 
   ios:
     needs: web
@@ -65,18 +67,17 @@ jobs:
           npx cap add ios
           cp $GITHUB_WORKSPACE/app-icon.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
           P=ios/App/App/Info.plist
-          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string La photo prouve que ton engagement est tenu." $P
-          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string PactPay ne lit pas ta galerie." $P
-          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryAddUsageDescription string PactPay n’ajoute rien à ta galerie." $P
-          /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string La position prouve que tu es au lieu prévu." $P
-          /usr/libexec/PlistBuddy -c "Add :NSLocationAlwaysAndWhenInUseUsageDescription string La position prouve que tu es au lieu prévu." $P
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string Capture live photo dares to prove your habit pact." $P
+          /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string Verify you are within 150 m of your chosen spot for GPS habit check-ins." $P
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" $P
           npx cap sync ios
           cd ios/App
-          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -derivedDataPath build MARKETING_VERSION=1.1.0 CURRENT_PROJECT_VERSION=2 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -derivedDataPath build MARKETING_VERSION=1.2.0 CURRENT_PROJECT_VERSION=3 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
           mkdir -p Payload && cp -r build/Build/Products/Release-iphoneos/App.app Payload/
-          zip -qr $GITHUB_WORKSPACE/Commitment_Penalty_Demo.ipa Payload
+          cp $GITHUB_WORKSPACE/PrivacyInfo.xcprivacy Payload/App.app/PrivacyInfo.xcprivacy
+          zip -qr $GITHUB_WORKSPACE/PactPay.ipa Payload
       - uses: actions/upload-artifact@v4
-        with: { name: ios-ipa, path: Commitment_Penalty_Demo.ipa }
+        with: { name: ios-ipa, path: PactPay.ipa }
 
   release:
     needs: [android, ios]
@@ -87,7 +88,12 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: mobile-latest
-          name: Mobile build (latest)
+          name: PactPay Mobile Build (latest)
+          body: |
+            PactPay — Accountability & Habit Stakes (v1.2.0).
+            Virtual stakes pot, live photo dares, GPS check-ins, and friend-witness proof cards.
+            - `PactPay.ipa`: iOS build (includes PrivacyInfo.xcprivacy).
+            - `PactPay.apk`: Android build.
           prerelease: true
           files: |
             out/*.apk
